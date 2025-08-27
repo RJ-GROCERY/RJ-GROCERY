@@ -1,0 +1,55 @@
+import React, { useEffect, useMemo, useState } from "react";
+import { QRCodeCanvas } from "qrcode.react";
+
+/**
+ * Grocery UPI Shop – single-file React app
+ * -------------------------------------------------
+ * What this does
+ * - Simple registration (saved to localStorage)
+ * - Product catalog + cart
+ * - Checkout with UPI deep link + QR (works with Google Pay, PhonePe, Paytm, BHIM, etc.)
+ * - Lightweight order tracking (local only)
+ *
+ * How to customize for your shop
+ * - Set MERCHANT_UPI_ID to your VPA (example: myshop@oksbi)
+ * - Set MERCHANT_NAME to your display name
+ * - Edit PRODUCTS for your items/prices
+ * - Optional: add delivery fee/discount logic in cart total
+ */
+
+// ====== CONFIGURE THESE ======
+const MERCHANT_UPI_ID = "your-vpa@upi"; // put your UPI ID here
+const MERCHANT_NAME = "Your Grocery Shop"; // shown in payment note
+const SHOP_CITY = "Your City"; // shown under brand
+
+// Initial product catalog (edit freely)
+const PRODUCTS = [
+  { id: "p1", name: "Basmati Rice 5kg", price: 499 },
+  { id: "p2", name: "Wheat Flour (Atta) 5kg", price: 269 },
+  { id: "p3", name: "Sunflower Oil 1L", price: 159 },
+  { id: "p4", name: "Toor Dal 1kg", price: 189 },
+  { id: "p5", name: "Sugar 1kg", price: 46 },
+  { id: "p6", name: "Tata Salt 1kg", price: 22 },
+  { id: "p7", name: "Amul Taaza 1L", price: 68 },
+  { id: "p8", name: "Eggs (6 pcs)", price: 45 },
+  { id: "p9", name: "Maggi Noodles (Pack of 4)", price: 60 },
+  { id: "p10", name: "Parle-G (Large)", price: 35 },
+];
+
+// ====== HELPERS ======
+const inr = (n) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+function loadLS(key, fallback) {
+  try {
+    const v = localStorage.getItem(key);
+    return v ? JSON.parse(v) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+function saveLS(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+}
+
+// ====== COMPONENTS =
